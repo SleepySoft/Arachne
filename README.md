@@ -192,8 +192,8 @@ python import_db.py --input-dir ../data/ArachneData/newest --clear --yes
 
 | 服务 | 地址 |
 |------|------|
-| 前端应用 | http://localhost:3000 |
-| 后端 API 文档 | http://localhost:16060/docs |
+| 前端应用 | http://localhost:3000/arachne/ |
+| 后端 API 文档 | http://localhost:16060/api/v1/docs |
 | Neo4j Browser | http://localhost:7474 |
 | PostgreSQL | localhost:5433 |
 
@@ -234,9 +234,9 @@ docker-compose up -d
 
 #### 快速上手
 
-访问：http://localhost:3000/
+访问：http://localhost:3000/arachne/
 
-菜单：导入 -> 选择 [views/semiconductor.json](views/semiconductor.json)
+菜单：导入 -> 选择 [views/arachne-views-2026-07-29.json](views/arachne-views-2026-07-29.json)
 
 菜单：载入 -> 选择最新的版本
 

@@ -75,10 +75,16 @@ if (Test-Port 16060) {
         $resp = Invoke-RestMethod -Uri "http://localhost:16060/api/v1/query/stats" -TimeoutSec 5
         if ($resp.total_nodes -eq 0) {
             Write-Host "  Seeding data..." -ForegroundColor DarkGray
-            $payload = Get-Content (Join-Path $projectRoot "data\seed_industry_graph.json") -Raw -Encoding UTF8 | ConvertFrom-Json -Depth 10
-            $body = $payload | ConvertTo-Json -Depth 10 -Compress
-            Invoke-RestMethod -Uri "http://localhost:16060/api/v1/batches" -Method POST -ContentType "application/json" -Body $body -TimeoutSec 30 | Out-Null
-            Write-Host "  Seed data loaded" -ForegroundColor Green
+            $seedPath = Join-Path $projectRoot "data\seed_industry_graph.json"
+            if (Test-Path -LiteralPath $seedPath -PathType Leaf) {
+                # Send the checked-in JSON unchanged as UTF-8. PowerShell 5.1
+                # does not support the ConvertFrom-Json -Depth option.
+                $body = [System.Text.Encoding]::UTF8.GetBytes((Get-Content -LiteralPath $seedPath -Raw -Encoding UTF8))
+                Invoke-RestMethod -Uri "http://localhost:16060/api/v1/batches" -Method POST -ContentType "application/json; charset=utf-8" -Body $body -TimeoutSec 30 | Out-Null
+                Write-Host "  Seed data loaded" -ForegroundColor Green
+            } else {
+                Write-Host "  Seed data file missing; leaving the graph empty." -ForegroundColor Yellow
+            }
         }
     } catch {
         Write-Host "  Warning: could not seed data: $_" -ForegroundColor Yellow
@@ -104,7 +110,7 @@ Write-Host ""
 Write-Host "All services are running!" -ForegroundColor Green
 Write-Host "  Neo4j Browser:  http://localhost:7474"
 Write-Host "  PostgreSQL:     localhost:5433"
-Write-Host "  Backend API:    http://localhost:16060/docs"
+Write-Host "  Backend API:    http://localhost:16060/api/v1/docs"
 Write-Host "  Frontend App:   http://localhost:3000/arachne/"
 Write-Host ""
 Write-Host "To stop everything, run: .\scripts\stop-all.ps1" -ForegroundColor DarkGray
